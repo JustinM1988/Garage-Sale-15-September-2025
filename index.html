@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garage Sale Manager - City of Portland, TX</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Garage Sale Manager</h1>
+                <div class="header-info">
+                    <span class="organization">City of Portland, Texas</span>
+                    <a href="https://www.portlandtx.gov" target="_blank" class="website-link">portlandtx.gov</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <button class="btn btn--primary" id="newSaleBtn" title="Add New Sale">
+                        <span class="btn-icon">+</span>
+                        New Sale
+                    </button>
+                    <button class="btn btn--secondary" id="saveBtn" disabled title="Save Sale">
+                        <span class="btn-icon">💾</span>
+                        Save
+                    </button>
+                    <button class="btn btn--outline" id="cancelBtn" disabled title="Cancel">
+                        <span class="btn-icon">✕</span>
+                        Cancel
+                    </button>
+                </div>
+                
+                <div class="toolbar-group">
+                    <button class="btn btn--outline" id="printBtn" title="Print Sales List">
+                        <span class="btn-icon">🖨</span>
+                        Print
+                    </button>
+                    <button class="btn btn--outline" id="listBtn" title="View Sales List">
+                        <span class="btn-icon">📋</span>
+                        List
+                    </button>
+                    <button class="btn btn--outline" id="exportBtn" title="Export Data">
+                        <span class="btn-icon">📤</span>
+                        Export
+                    </button>
+                </div>
+
+                <div class="toolbar-group">
+                    <button class="btn btn--outline" id="themeBtn" title="Change Theme">
+                        <span class="btn-icon">🎨</span>
+                        Theme
+                    </button>
+                    <button class="btn btn--outline" id="guideBtn" title="Help Guide">
+                        <span class="btn-icon">?</span>
+                        Guide
+                    </button>
+                </div>
+            </div>
+
+            <!-- Map and Form Container -->
+            <div class="content-container">
+                <!-- Map -->
+                <div class="map-container">
+                    <div id="map" class="map"></div>
+                    <div class="map-instructions" id="mapInstructions">
+                        Click "New Sale" to start adding a garage sale
+                    </div>
+                </div>
+
+                <!-- Form Panel -->
+                <div class="form-panel" id="formPanel">
+                    <div class="form-header">
+                        <h3 id="formTitle">Add Garage Sale</h3>
+                    </div>
+                    
+                    <form id="garageSaleForm" class="garage-sale-form">
+                        <div class="form-group">
+                            <label for="address" class="form-label">Address *</label>
+                            <input type="text" id="address" name="address" class="form-control" required placeholder="Enter street address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" class="form-label">Description *</label>
+                            <textarea id="description" name="description" class="form-control" rows="4" required placeholder="Time, items for sale, special notes..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="startDate" class="form-label">Start Date *</label>
+                                <input type="date" id="startDate" name="startDate" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <input type="date" id="endDate" name="endDate" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn--outline" id="formCancelBtn">Cancel</button>
+                            <button type="submit" class="btn btn--primary" id="formSaveBtn">Save Sale</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div class="modal hidden" id="listModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Garage Sales List</h3>
+                    <button class="modal-close" data-modal="listModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="salesList" class="sales-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal hidden" id="guideModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>How to Use Garage Sale Manager</h3>
+                    <button class="modal-close" data-modal="guideModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="guide-content">
+                        <div class="guide-step">
+                            <h4>1. Add a New Sale</h4>
+                            <p>Click the "New Sale" button to start adding a garage sale to the map.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h4>2. Place on Map</h4>
+                            <p>Click anywhere on the map to set the location for your garage sale.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h4>3. Fill Details</h4>
+                            <p>Complete the form with address, description, and dates. Description should include times and items for sale.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h4>4. Save or Cancel</h4>
+                            <p>Click "Save" to add the sale to the map, or "Cancel" to discard changes.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h4>5. Manage Sales</h4>
+                            <p>Use "List" to view all sales, "Print" to print the list, or "Export" to download data.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div class="status-container" id="statusContainer"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
